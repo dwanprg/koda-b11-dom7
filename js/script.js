@@ -1,5 +1,3 @@
-const body = document.body
-
 const title = document.createElement("h2")
 title.textContent = "Swap Glass Contents"
 
@@ -7,32 +5,34 @@ const container = document.createElement("div")
 container.setAttribute("class", "container")
 
 const state = { a: "tea", b: "coffee", c: "empty" }
-const elements = {}
+const glasses = {}
 let selected = null
 let timer = null
 
-function createGlass(key, name) {
+function createGlass(key, labelText) {
   const box = document.createElement("div")
+
   const glass = document.createElement("div")
-  glass.addEventListener("click", () => handle(key))
+  glass.addEventListener("click", () => handleClick(key))
 
   const label = document.createElement("p")
-  label.textContent = name
+  label.textContent = labelText
 
   box.append(glass, label)
   container.append(box)
-  elements[key] = glass
+  glasses[key] = glass
 }
 
 createGlass("a", "Glass A")
 createGlass("b", "Glass B")
 createGlass("c", "Glass C")
 
-const reset = document.createElement("button")
-reset.setAttribute("type", "button")
-reset.textContent = "Reset"
-reset.addEventListener("click", () => {
+const resetBtn = document.createElement("button")
+resetBtn.setAttribute("type", "button")
+resetBtn.textContent = "Reset"
+resetBtn.addEventListener("click", () => {
   clearTimeout(timer)
+  timer = null
   state.a = "tea"
   state.b = "coffee"
   state.c = "empty"
@@ -40,19 +40,24 @@ reset.addEventListener("click", () => {
   render()
 })
 
-body.append(title, container, reset)
+document.body.append(title, container, resetBtn)
 
 function render() {
   for (const key in state) {
     const content = state[key]
-    const el = elements[key]
+    const el = glasses[key]
     el.textContent = content
-    el.setAttribute("class", "glass " + content.toLowerCase())
-    if (selected === key) el.classList.add("selected")
+    el.setAttribute("class", "glass " + content)
+
+    if (selected === key) {
+      el.classList.add("selected")
+    }
   }
 }
 
-function handle(key) {
+function handleClick(key) {
+  if (timer) return
+
   if (selected && state[key] === "empty") {
     const from = selected
     const temp = state[from]
@@ -62,12 +67,16 @@ function handle(key) {
 
     timer = setTimeout(() => {
       state[key] = temp
+      timer = null
       render()
     }, 500)
-    return
+  } else if (state[key] !== "empty") {
+    selected = key
+    render()
+  } else {
+    selected = null
+    render()
   }
-  selected = state[key] !== "empty" ? key : null
-  render()
 }
-render()
 
+render()
