@@ -1,6 +1,7 @@
-## MINITASK jsDOM
+## MINITASK js Library
 
-membuat tampilan dan interaksi untuk memindahkan isian gelas dari algoritma yang sudah dibuat sebelumnya.
+1. membuat interaksi memindahkan isian air dengan jQuery.
+2. tidak menggunakan property dan method jsDOM.
 
 ## Hasil Tampilan Swap Glass Contents
 <p align="center">
